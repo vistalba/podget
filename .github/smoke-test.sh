@@ -2,7 +2,7 @@
 # Smoke test for the podget image.
 # Called by .github/workflows/docker.yml with the locally built image as $1.
 # Serves a minimal podcast feed locally and checks that podget downloads
-# the episode.
+# the episode. Also checks that the de_CH.UTF-8 locale is available.
 set -euo pipefail
 
 IMAGE="$1"
@@ -38,6 +38,8 @@ sleep 1
 echo "Running podget against the local feed..."
 docker run --rm --network host --entrypoint bash "$IMAGE" -c "
   set -e
+  locale -a | grep -qix 'de_CH.utf8' || { echo 'FAIL: locale de_CH.UTF-8 missing'; exit 1; }
+  echo 'OK:   locale de_CH.UTF-8 available'
   podget --version
   podget -d /tmp/cfg --create-config podgetrc >/dev/null || true
   test -f /tmp/cfg/podgetrc
